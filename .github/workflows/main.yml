@@ -27,11 +27,17 @@ jobs:
       - name: Web dosyalarını hazırla ve Capacitor kur
         run: |
           mkdir -p www
-          cp *.html *.css *.js www/ 2>/dev/null || true
+          cp vucut_kamerasi.html www/index.html
+          cp -r *.css *.js assets images sounds www/ 2>/dev/null || true
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Vücut Kamerası" "com.oyun.vucutkamerasi" --web-dir www
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          echo '{"appId":"com.oyun.vucutkamerasi","appName":"Vucut Kamerasi","webDir":"www"}' > capacitor.config.json
           npx cap add android
+
+      - name: Kamera izinlerini ekle
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/<application/<uses-permission android:name="android.permission.CAMERA" \/>\n    <uses-feature android:name="android.hardware.camera" \/>\n    <application/' $MANIFEST
 
       - name: Android APK derle
         run: |
